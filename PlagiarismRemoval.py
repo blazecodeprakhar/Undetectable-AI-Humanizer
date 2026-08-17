@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
 """
 Created on Fri May 29 16:03:34 2020
-Updated with Modern Tkinter UI & Watermark
+Updated with Easy-Read Natural Paraphrasing Engine & Modern Tkinter UI
 Author: simran
 Watermark: blazecodeprakhar
 """
 
 import random
+import re
 import tkinter as tk
 from tkinter import ttk, messagebox
 import nltk
@@ -28,43 +29,42 @@ PROTECTED_TERMS = {
     'modasafe', '250mg', 'osa', 'prescribed', 'patient', 'doctor', 'physician'
 }
 
-# Blacklist of bizarre WordNet synonyms to NEVER use
-SYNONYM_BLACKLIST = {
+# Blacklist of tough, complex, or bizarre WordNet synonyms
+TOUGH_WORDS_BLACKLIST = {
     'combat-ready', 'victimised', 'victimise', 'victimization', 'somnolence', 'slumber',
     'disquiet', 'superintend', 'negociate', 'nap', 'goody', 'delicacy', 'impediment',
     'sopor', 'uneasy', 'organisation', 'watchfulness', 'sleeplessness', 'helper',
     'reference', 'keep_on', 'acts_of_the_apostles', 'help_oneself', 'name_and_address',
-    'practice_of_medicine', 'discontent', 'unrest', 'distress'
+    'practice_of_medicine', 'discontent', 'unrest', 'distress', 'alleviate', 'undue',
+    'fundamental', 'therapeutics', 'intervention', 'vicinity', 'diminution', 'intermit'
 }
 
-# Context-Aware Phrase Transformations
+# Simple, Easy & Natural Phrase Transformations
 PHRASE_PARAPHRASES = [
-    (r'\bactive ingredient\b', 'active compound'),
-    (r'\bacts on the central nervous system\b', 'functions within the brain and central nervous system'),
-    (r'\bcentral nervous system\b', 'brain and central nervous system'),
-    (r'\bpromote wakefulness\b', 'enhance daytime alertness'),
+    (r'\bactive ingredient\b', 'active element'),
+    (r'\bacts on the central nervous system\b', 'works on the brain and nervous system'),
+    (r'\bcentral nervous system\b', 'brain and nervous system'),
+    (r'\bpromote wakefulness\b', 'keep you alert during the day'),
     (r'\bexcessive daytime sleepiness\b', 'severe daytime drowsiness'),
-    (r'\bdiagnosed sleep disorder\b', 'identified sleep condition'),
+    (r'\bdiagnosed sleep disorder\b', 'known sleep condition'),
     (r'\bsleep disorder\b', 'sleep condition'),
-    (r'\bmedicine is intended to help manage\b', 'medication is designed to assist in controlling'),
-    (r'\bmedicine is intended to\b', 'medication is designed to'),
-    (r'\bhelp manage\b', 'assist in controlling'),
-    (r'\breplace adequate sleep\b', 'substitute for proper rest'),
-    (r'\badequate sleep\b', 'sufficient rest'),
+    (r'\bmedicine is intended to help manage\b', 'medicine is designed to help control'),
+    (r'\bmedicine is intended to\b', 'medicine is designed to'),
+    (r'\bhelp manage\b', 'help control'),
+    (r'\breplace adequate sleep\b', 'replace good rest'),
+    (r'\badequate sleep\b', 'proper rest'),
     (r'\bobstructive sleep apnea\b', 'obstructive sleep apnea'),
-    (r'\bhelp address persistent daytime sleepiness\b', 'help alleviate ongoing daytime exhaustion'),
-    (r'\bhelp address\b', 'help alleviate'),
-    (r'\bpersistent daytime sleepiness\b', 'ongoing daytime exhaustion'),
-    (r'\bdoes not treat the underlying airway obstruction\b', 'does not resolve the root breathing blockage'),
-    (r'\bdoes not treat\b', 'does not resolve'),
-    (r'\bunderlying airway obstruction\b', 'root breathing blockage'),
-    (r'\bAppropriate treatment for OSA should continue as recommended by a healthcare professional\b', 'Recommended therapy for OSA should be maintained under the advice of a qualified physician'),
-    (r'\bAppropriate treatment\b', 'Recommended medical care'),
-    (r'\bshould continue\b', 'should be maintained'),
-    (r'\bas recommended by a healthcare professional\b', 'under the guidance of a medical doctor')
+    (r'\bhelp address persistent daytime sleepiness\b', 'help reduce constant daytime tiredness'),
+    (r'\bhelp address\b', 'help reduce'),
+    (r'\bpersistent daytime sleepiness\b', 'constant daytime tiredness'),
+    (r'\bdoes not treat the underlying airway obstruction\b', 'does not fix the main breathing blockage'),
+    (r'\bdoes not treat\b', 'does not fix'),
+    (r'\bunderlying airway obstruction\b', 'main breathing blockage'),
+    (r'\bAppropriate treatment for OSA should continue as recommended by a healthcare professional\b', 'Proper treatment for OSA should be followed as advised by a doctor'),
+    (r'\bAppropriate treatment\b', 'Proper care'),
+    (r'\bshould continue\b', 'should be followed'),
+    (r'\bas recommended by a healthcare professional\b', 'as advised by a doctor')
 ]
-
-import re
 
 def plagiarism_remover(i):
     word = i.strip()
@@ -81,7 +81,7 @@ def plagiarism_remover(i):
     for syn in synset_list[:2]:
         for lemma in syn.lemmas():
             name = lemma.name().lower()
-            if '_' in name or name in SYNONYM_BLACKLIST:
+            if '_' in name or name in TOUGH_WORDS_BLACKLIST:
                 continue
             if name != word_lower:
                 synonyms.append(lemma.name())
@@ -89,9 +89,13 @@ def plagiarism_remover(i):
     if not synonyms:
         return word
 
+    # Filter for easy, simple synonyms (prefer shorter words)
+    easy_synonyms = [s for s in synonyms if len(s) <= max(len(word) + 2, 7)]
+    candidates = easy_synonyms if easy_synonyms else synonyms
+
     pos_tag_word = nltk.pos_tag([word_lower])
     matching_synonyms = []
-    for syn_word in synonyms:
+    for syn_word in candidates:
         syn_pos = nltk.pos_tag([syn_word.lower()])
         if pos_tag_word[0][1] == syn_pos[0][1]:
             matching_synonyms.append(syn_word)
@@ -110,12 +114,12 @@ def plagiarism_removal(para):
     if not para or not para.strip():
         return ""
 
-    # Step 1: Apply Phrase-Level Paraphrases first
+    # Step 1: Apply Easy Phrase Paraphrases first
     result = para
     for pat, rep in PHRASE_PARAPHRASES:
         result = re.sub(pat, rep, result, flags=re.IGNORECASE)
 
-    # Step 2: Tokenize and paraphrase remaining words
+    # Step 2: Paraphrase remaining words with simple vocabulary
     tokens = word_tokenize(result)
     final_tokens = []
     for token in tokens:
@@ -126,9 +130,8 @@ def plagiarism_removal(para):
 
     res = " ".join(final_tokens)
     res = res.replace(" .", ".").replace(" ,", ",").replace(" ?", "?").replace(" !", "!").replace(" :", ":")
-    res = re.sub(r'\ba ([aeiou])', r'an \1', res, flags=re.IGNORECASE) # fix a/an grammar
+    res = re.sub(r'\ba ([aeiou])', r'an \1', res, flags=re.IGNORECASE)
     return res
-
 
 
 # Modern Tkinter GUI Class
@@ -168,29 +171,25 @@ class PlagiarismRemoverApp:
             pady=6,
             cursor="hand2"
         )
-
         watermark_label.pack(side="right")
         watermark_label.bind("<Button-1>", open_github)
         watermark_label.bind("<Enter>", lambda e: watermark_label.config(fg="#fef08a", bg="#334155"))
         watermark_label.bind("<Leave>", lambda e: watermark_label.config(fg="#fbbf24", bg="#0f172a"))
 
-
         # Subtitle / Info
         info_label = tk.Label(
             self.root,
-            text="NLP Synset Paraphrasing Engine • Preserves POS tags and sentence context",
+            text="Easy-Read Paraphrasing Engine • Uses simple, natural, everyday English words",
             font=("Segoe UI", 10),
             fg="#94a3b8",
             bg="#0f172a",
             pady=8
         )
-
         info_label.pack()
 
         # Toolbar Frame for Controls
         toolbar = tk.Frame(self.root, bg="#0f172a", pady=5, padx=20)
         toolbar.pack(fill="x")
-
 
         sample_btn = tk.Button(
             toolbar,
@@ -248,7 +247,6 @@ class PlagiarismRemoverApp:
         content_frame.grid_columnconfigure(1, weight=1)
         content_frame.grid_rowconfigure(0, weight=1)
 
-
         # Left Container (Input)
         left_box = tk.LabelFrame(
             content_frame,
@@ -283,7 +281,7 @@ class PlagiarismRemoverApp:
         # Right Container (Output)
         right_box = tk.LabelFrame(
             content_frame,
-            text=" Paraphrased Output (Plagiarism-Free) ",
+            text=" Easy-Read Output (Plagiarism-Free) ",
             font=("Segoe UI", 10, "bold"),
             fg="#34d399",
             bg="#1e293b",
@@ -313,7 +311,6 @@ class PlagiarismRemoverApp:
 
         # Process Action Frame
         action_frame = tk.Frame(self.root, bg="#0f172a", pady=15)
-
         action_frame.pack(fill="x")
 
         self.process_btn = tk.Button(
@@ -347,12 +344,9 @@ class PlagiarismRemoverApp:
         self.status_bar.pack(fill="x", side="bottom")
         self.status_bar.bind("<Button-1>", open_github)
 
-
-
     def load_sample(self):
-        sample = ("Armodafinil is prescribed for adults who experience excessive daytime sleepiness "
-                  "due to narcolepsy, obstructive sleep apnea, or shift work disorder. It helps promote "
-                  "wakefulness and improves daily alertness.")
+        sample = ("Modasafe A 250mg contains 250mg of armodafinil, an active ingredient that acts on the central nervous system to promote wakefulness. It is used when excessive daytime sleepiness is associated with a diagnosed sleep disorder.\n"
+                  "The medicine is intended to help manage excessive sleepiness rather than replace adequate sleep. For people with obstructive sleep apnea, armodafinil may help address persistent daytime sleepiness, but it does not treat the underlying airway obstruction. Appropriate treatment for OSA should continue as recommended by a healthcare professional.")
         self.input_text.delete("1.0", tk.END)
         self.input_text.insert(tk.END, sample)
         self.status_bar.config(text="Sample text loaded into input area.")
@@ -378,7 +372,7 @@ class PlagiarismRemoverApp:
             messagebox.showwarning("Input Required", "Please enter some text in the input area first.")
             return
 
-        self.status_bar.config(text="Processing text with NLTK POS-tagging...")
+        self.status_bar.config(text="Processing text with Easy-Read Paraphrasing Engine...")
         self.root.update_idletasks()
 
         res = plagiarism_removal(raw_input)
@@ -388,7 +382,7 @@ class PlagiarismRemoverApp:
 
         word_count = len(res.split())
         self.status_bar.config(
-            text=f"✓ Plagiarism Removed Successfully! ({word_count} words) | Watermark: blazecodeprakhar"
+            text=f"✓ Easy-Read Plagiarism Removal Complete! ({word_count} words) | blazecodeprakhar"
         )
 
 
