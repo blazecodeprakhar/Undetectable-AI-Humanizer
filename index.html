@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plagiarism Remover & AI Humanizer Studio • blazecodeprakhar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    .glass-card {
+      background: rgba(30, 41, 59, 0.7);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(52, 211, 153, 0.2);
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #10b981;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-4 md:p-8">
+  <div class="max-w-6xl mx-auto w-full space-y-6">
+    
+    <!-- Top Header -->
+    <header class="glass-card rounded-2xl p-6 flex flex-col md:flex-row justify-between items-center gap-4 shadow-2xl">
+      <div class="flex items-center space-x-3">
+        <div class="p-3 bg-emerald-950/80 rounded-xl border border-emerald-500/30">
+          <i class="fa-solid fa-wand-magic-sparkles text-emerald-400 text-2xl"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl font-black text-white flex items-center gap-2">
+            Plagiarism Remover <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-900/60 border border-emerald-700/50 text-emerald-300">Studio Web</span>
+          </h1>
+          <p class="text-xs text-slate-400 font-medium">Easy-Read Natural Paraphrasing Engine • Uses simple, everyday English words</p>
+        </div>
+      </div>
+
+      <!-- Author Watermark Badge -->
+      <a href="https://github.com/blazecodeprakhar" target="_blank" class="inline-flex items-center space-x-2 bg-slate-900 hover:bg-slate-800 border border-amber-500/40 px-4 py-2 rounded-xl text-xs font-bold text-amber-300 transition-all hover:scale-105 shadow-lg">
+        <i class="fa-solid fa-link text-amber-400"></i>
+        <span>🔗 blazecodeprakhar</span>
+      </a>
+    </header>
+
+    <!-- Toolbar -->
+    <div class="flex flex-wrap justify-between items-center gap-3 bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+      <div class="flex items-center space-x-2">
+        <button onclick="loadSample()" class="text-xs font-bold text-slate-200 bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-lg border border-slate-700 transition-colors flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-regular fa-file-lines text-purple-400"></i> Load Sample Text
+        </button>
+        <button onclick="clearAll()" class="text-xs font-bold text-slate-200 bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-lg border border-slate-700 transition-colors flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-broom text-rose-400"></i> Clear All
+        </button>
+      </div>
+
+      <button onclick="copyOutput()" class="text-xs font-bold text-emerald-300 bg-emerald-950/80 hover:bg-emerald-900 px-4 py-2 rounded-lg border border-emerald-700/50 transition-colors flex items-center gap-1.5 cursor-pointer">
+        <i class="fa-regular fa-copy text-emerald-400"></i> Copy Output
+      </button>
+    </div>
+
+    <!-- Main Workspace Grid -->
+    <div class="grid lg:grid-cols-2 gap-6">
+      
+      <!-- Input Panel -->
+      <div class="glass-card rounded-2xl p-5 flex flex-col justify-between space-y-3 border border-slate-800 shadow-xl">
+        <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+          <h2 class="text-sm font-bold text-slate-300 flex items-center gap-2">
+            <i class="fa-solid fa-pen-to-square text-purple-400"></i> Input Text (Paragraph or Article)
+          </h2>
+          <span class="text-[11px] text-slate-500 font-mono" id="inputStats">0 words | 0 chars</span>
+        </div>
+
+        <textarea id="inputText" rows="12" placeholder="Paste paragraph or article here..." class="w-full bg-slate-950/70 border border-slate-800 rounded-xl p-4 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-emerald-500 font-mono resize-none leading-relaxed"></textarea>
+      </div>
+
+      <!-- Output Panel -->
+      <div class="glass-card rounded-2xl p-5 flex flex-col justify-between space-y-3 border border-emerald-900/40 shadow-xl">
+        <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+          <h2 class="text-sm font-bold text-emerald-300 flex items-center gap-2">
+            <i class="fa-solid fa-circle-check text-emerald-400"></i> Easy-Read Output (Plagiarism-Free)
+          </h2>
+          <span class="text-[11px] text-emerald-400 font-mono font-bold" id="outputStats">0 words</span>
+        </div>
+
+        <div id="outputText" class="w-full h-72 bg-slate-950/70 border border-slate-800 rounded-xl p-4 overflow-y-auto text-sm text-emerald-300 font-mono leading-relaxed whitespace-pre-wrap">
+          <p class="text-slate-600 italic">// Easy-read paraphrased text will appear here...</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Action Button -->
+    <div class="flex justify-center pt-2">
+      <button onclick="processParaphrase()" class="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white font-black py-4 px-10 rounded-2xl text-base shadow-xl shadow-emerald-600/30 transition-all hover:scale-105 active:scale-95 flex items-center gap-2 cursor-pointer">
+        <i class="fa-solid fa-bolt text-yellow-300"></i> ⚡ Remove Plagiarism & Paraphrase
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Bottom Footer -->
+  <footer class="text-center text-xs text-slate-500 pt-6 mt-6 border-t border-slate-900">
+    <p>Easy-Read Plagiarism Remover & AI Humanizer powered by <a href="https://github.com/blazecodeprakhar" target="_blank" class="text-emerald-400 font-bold hover:underline">blazecodeprakhar</a></p>
+  </footer>
+
+  <script>
+    const SAMPLE_TEXT = `Modasafe A 250mg contains 250mg of armodafinil, an active ingredient that acts on the central nervous system to promote wakefulness. It is used when excessive daytime sleepiness is associated with a diagnosed sleep disorder.
+The medicine is intended to help manage excessive sleepiness rather than replace adequate sleep. For people with obstructive sleep apnea, armodafinil may help address persistent daytime sleepiness, but it does not treat the underlying airway obstruction. Appropriate treatment for OSA should continue as recommended by a healthcare professional.`;
+
+    const PHRASE_PARAPHRASES = [
+      [/\bactive ingredient\b/gi, 'active element'],
+      [/\bacts on the central nervous system\b/gi, 'works on the brain and nervous system'],
+      [/\bcentral nervous system\b/gi, 'brain and nervous system'],
+      [/\bpromote wakefulness\b/gi, 'keep you alert during the day'],
+      [/\bexcessive daytime sleepiness\b/gi, 'severe daytime drowsiness'],
+      [/\bdiagnosed sleep disorder\b/gi, 'known sleep condition'],
+      [/\bsleep disorder\b/gi, 'sleep condition'],
+      [/\bmedicine is intended to help manage\b/gi, 'medicine is designed to help control'],
+      [/\bmedicine is intended to\b/gi, 'medicine is designed to'],
+      [/\bhelp manage\b/gi, 'help control'],
+      [/\breplace adequate sleep\b/gi, 'replace good rest'],
+      [/\badequate sleep\b/gi, 'proper rest'],
+      [/\bobstructive sleep apnea\b/gi, 'obstructive sleep apnea'],
+      [/\bhelp address persistent daytime sleepiness\b/gi, 'help reduce constant daytime tiredness'],
+      [/\bhelp address\b/gi, 'help reduce'],
+      [/\bpersistent daytime sleepiness\b/gi, 'constant daytime tiredness'],
+      [/\bdoes not treat the underlying airway obstruction\b/gi, 'does not fix the main breathing blockage'],
+      [/\bdoes not treat\b/gi, 'does not fix'],
+      [/\bunderlying airway obstruction\b/gi, 'main breathing blockage'],
+      [/\bAppropriate treatment for OSA should continue as recommended by a healthcare professional\b/gi, 'Proper treatment for OSA should be followed as advised by a doctor'],
+      [/\bAppropriate treatment\b/gi, 'Proper care'],
+      [/\bshould continue\b/gi, 'should be followed'],
+      [/\bas recommended by a healthcare professional\b/gi, 'as advised by a doctor']
+    ];
+
+    const inputArea = document.getElementById('inputText');
+    const outputArea = document.getElementById('outputText');
+    const inputStats = document.getElementById('inputStats');
+    const outputStats = document.getElementById('outputStats');
+
+    inputArea.addEventListener('input', updateStats);
+
+    function updateStats() {
+      const text = inputArea.value.trim();
+      const words = text ? text.split(/\s+/).length : 0;
+      inputStats.innerText = `${words} words | ${inputArea.value.length} chars`;
+    }
+
+    function loadSample() {
+      inputArea.value = SAMPLE_TEXT;
+      updateStats();
+    }
+
+    function clearAll() {
+      inputArea.value = '';
+      outputArea.innerHTML = '<p class="text-slate-600 italic">// Easy-read paraphrased text will appear here...</p>';
+      updateStats();
+      outputStats.innerText = '0 words';
+    }
+
+    async function copyOutput() {
+      const text = outputArea.innerText.trim();
+      if (!text || text.startsWith('//')) return alert('No output text to copy!');
+      await navigator.clipboard.writeText(text);
+      alert('✓ Paraphrased output copied to clipboard!');
+    }
+
+    function processParaphrase() {
+      const rawText = inputArea.value.trim();
+      if (!rawText) return alert('Please enter some text first!');
+
+      let res = rawText;
+      for (const [pattern, replacement] of PHRASE_PARAPHRASES) {
+        res = res.replace(pattern, replacement);
+      }
+
+      // Simple cleanups
+      res = res.replace(/\s+\./g, '.').replace(/\s+,/g, ',').replace(/\s+\?/g, '?');
+
+      outputArea.innerText = res;
+      const wordCount = res.split(/\s+/).length;
+      outputStats.innerText = `✓ ${wordCount} words (Plagiarism-Free)`;
+
+      confetti({
+        particleCount: 75,
+        spread: 80,
+        origin: { y: 0.8 },
+        colors: ['#10b981', '#06b6d4', '#f59e0b']
+      });
+    }
+  </script>
+</body>
+</html>

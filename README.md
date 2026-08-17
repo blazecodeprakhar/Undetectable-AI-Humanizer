@@ -43,12 +43,15 @@ Created & Maintained by **[blazecodeprakhar](https://github.com/blazecodeprakhar
 ### Prerequisites
 Make sure you have **Python 3.8+** installed on your system.
 
-### Installation & Execution
+### Option 1: Web Browser Version (No Setup Required!)
+Simply double-click **`index.html`** or open it in any web browser to run the application instantly without installing anything!
+
+### Option 2: Python Desktop Application
 
 1. **Clone the Repository**:
    ```bash
-   git clone https://github.com/blazecodeprakhar/PlagiarismRemover.git
-   cd PlagiarismRemover
+   git clone https://github.com/blazecodeprakhar/Undetectable-AI-Humanizer.git
+   cd Undetectable-AI-Humanizer
    ```
 
 2. **Install Required Libraries**:
@@ -56,10 +59,11 @@ Make sure you have **Python 3.8+** installed on your system.
    pip install nltk
    ```
 
-3. **Run the Application**:
+3. **Run the Desktop App**:
    ```bash
    python PlagiarismRemoval.py
    ```
+
 
 ---
 
