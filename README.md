@@ -43,10 +43,7 @@ Created & Maintained by **[blazecodeprakhar](https://github.com/blazecodeprakhar
 ### Prerequisites
 Make sure you have **Python 3.8+** installed on your system.
 
-### Option 1: Web Browser Version (No Setup Required!)
-Simply double-click **`index.html`** or open it in any web browser to run the application instantly without installing anything!
-
-### Option 2: Python Desktop Application
+### Quick Start Guide
 
 1. **Clone the Repository**:
    ```bash
@@ -59,10 +56,11 @@ Simply double-click **`index.html`** or open it in any web browser to run the ap
    pip install nltk
    ```
 
-3. **Run the Desktop App**:
+3. **Run the Application**:
    ```bash
    python PlagiarismRemoval.py
    ```
+
 
 
 ---
